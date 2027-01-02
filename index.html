@@ -125,7 +125,7 @@ body{display:flex;flex-direction:column}#app{width:calc(100% - 16px)}
 <script>/* bản công khai: tải file bằng trình duyệt, vì không có window.claude */
 window.claude??={use:async n=>n==='downloads'?{save:async({filename,data})=>{const a=document.createElement('a'),u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}}:null};</script>
 <script>{
-const SALT='b8ede80e15484abb',ITER=300000,$=i=>document.getElementById(i);
+const SALT='194da58ecfd85365',ITER=300000,$=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=x=>Number(x||0).toLocaleString('vi-VN');
 const TIERS=[[20000,2000],[50000,3000],[100000,5000],[150000,8000],[300000,10000]];
 const P={a1:'Khoe đồ đẹp',a2:'Đu trend',a3:'Phối đồ, gu thẩm mỹ',b1:'Chơi free',b2:'Hướng dẫn sự kiện',b3:'Review, đồ đáng tiền',c1:'Thử thách phối đồ',c2:'Bài phối cộng đồng',c3:'Meme, chuyện cộng đồng',d1:'Nhân vật, fandom',d2:'Thế giới, cốt truyện'};
@@ -133,7 +133,8 @@ const AR={a:'Aesthetics Seeker',b:'Easygoing Player',c:'Social Creator',d:'Fando
 let D,month,cmp=false,cur=null,sort='views',q='',grp='',vs='v',vp='';
 const mo=()=>month;
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function derive(u,p){const e=new TextEncoder,k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']);
+// mật khẩu luôn là 3 cụm 4 chữ thường/số: bỏ qua khoảng trắng, chữ hoa, kiểu gạch nối khi dán
+async function derive(u,p){const z=p.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g,'');if(z.length===12)p=z.match(/.{4}/g).join('-');const e=new TextEncoder,k=await crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']);
  u=u.normalize('NFC').toLowerCase().trim().split(/\s+/).join(' ');
  return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:ITER,salt:e.encode(`koc|${SALT}|${u}`)},k,384))}
 async function open(bits){const r=await fetch('data.json',{cache:'no-cache'});if(!r.ok)throw'net';const f=(await r.json()).find(x=>x.id===hex(bits.slice(32)));if(!f)throw'bad';const k=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-GCM',false,['decrypt']);
